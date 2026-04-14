@@ -16,8 +16,9 @@ export class CommonMenu {
     this.selectedSource.set(ESource.RECENT);
   }
 
-  public chooseFavorites() {
-    this.selectedSource.set(ESource.FAVORITES);
-  }
+  // Favorites selection is currently disabled
+  // public chooseFavorites() {
+  //   this.selectedSource.set(ESource.FAVORITES);
+  // }
 
 }

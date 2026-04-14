@@ -9,18 +9,17 @@
 </div>
 <ul class="menu text-base-content w-full p-4 pt-2">
     @for(folder of folderResource.value() || []; track folder.id) {
-        <li (click)="selectFolder(folder)">
+        <li (click)="selectFolder(folder)" class="hover:[&>a>button]:opacity-100">
             <a [ngClass]="{'menu-active': folder.id === selectedFolderId() && selectedSource() === eSource.FOLDER}"
-              class="flex gap-2 items-center hover:[&>button]:inline-block">
+              class="flex gap-2 items-center">
                 <span class="grow min-w-0">{{ folder.name }}</span>
-                <!-- <span class="material-symbols-outlined text-lg"
-                  (click)="checkAndOpenShare(folder, shareDialog, linkDialog)">share</span> -->
-                <!-- <button class="shrink-0 btn-sm btn btn-square btn-soft hidden" (click)="checkAndOpenShare(folder, shareDialog, linkDialog)"> -->
-                  <span class="material-symbols-outlined text-sm! hover:scale-150 cursor-pointer"
-                     (click)="checkAndOpenShare($event, folder, shareDialog, linkDialog)">
-                    share
-                  </span>
-                <!-- </button> -->
+                <button class="shrink-0 btn-sm btn btn-square btn-soft opacity-0 transition-opacity duration-200" (click)="startEditFolder(folder, $event, editDialog)">
+                    <span class="material-symbols-outlined text-sm!">edit</span>
+                </button>
+                <span class="material-symbols-outlined text-sm! hover:scale-150 cursor-pointer"
+                   (click)="checkAndOpenShare($event, folder, shareDialog, linkDialog)">
+                  share
+                </span>
             </a>
         </li>
     } @empty {
@@ -44,6 +43,21 @@
             <button class="btn btn-primary" (click)="createFolder(dialog)" [loadingBtn]="loadingCreate()">Create</button>
         </div>
     </form>
+</app-common-dialog>
+
+<app-common-dialog title="Edit Folder" #editDialog="commonDialog">
+    @if (editingFolder()) {
+        <form [formGroup]="editFolderForm" class="flex flex-col gap-4 w-full">
+            <div class="flex gap-2 flex-col">
+                <label for="editFolderName" class="w-24">Name</label>
+                <input type="text" placeholder="Type here" id="editFolderName" class="input w-full" formControlName="name" inputValidation />
+            </div>
+            <div class="flex justify-end gap-2">
+                <button class="btn btn-ghost" (click)="cancelEdit(); editDialog.close()">Cancel</button>
+                <button class="btn btn-primary" (click)="updateFolder(editDialog)" [loadingBtn]="loadingEdit()">Update</button>
+            </div>
+        </form>
+    }
 </app-common-dialog>
 
 <app-common-dialog title="Share Folder" #shareDialog="commonDialog">

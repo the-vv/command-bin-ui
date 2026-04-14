@@ -26,7 +26,7 @@ export class CategoryService {
   }
 
   public updateCategory(category: Category) {
-    return this.http.patch<Category>(`${environment.apiBaseUrl}/category/${category.id}`, category);
+    return this.http.put<Category>(`${environment.apiBaseUrl}/category/${category.id}`, category);
   }
 
 }

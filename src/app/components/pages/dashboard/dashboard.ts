@@ -50,9 +50,11 @@ export class Dashboard implements OnInit {
 
   constructor() {
     effect(() => {
-      if (this.selectedSource() === ESource.FAVORITES) {
-        this.selectedSourceName.set('Favorites')
-      } else if (this.selectedSource() === ESource.RECENT) {
+      // Favorites source is currently disabled
+      // if (this.selectedSource() === ESource.FAVORITES) {
+      //   this.selectedSourceName.set('Favorites')
+      // } else
+      if (this.selectedSource() === ESource.RECENT) {
         this.selectedSourceName.set('Recent Commands')
       }
     });
@@ -111,8 +113,9 @@ export class Dashboard implements OnInit {
         return 'history';
       case ESource.FOLDER:
         return 'folder';
-      case ESource.FAVORITES:
-        return 'star';
+      // Favorites icon logic disabled until favorites are re-enabled
+      // case ESource.FAVORITES:
+      //   return 'star';
       default:
         return 'terminal';
     }
@@ -121,13 +124,17 @@ export class Dashboard implements OnInit {
   public selectedCategory(cat: Category) {
     this.selectedSourceId.set(cat.id!);
     this.selectedSourceName.set(cat.name);
-    this.selectedSource.set(ESource.CATEGORY);
+    if (this.selectedSource() !== ESource.CATEGORY) {
+      this.selectedSource.set(ESource.CATEGORY);
+    }
   }
 
   public selectedFolder(folder: Folder) {
     this.selectedSourceId.set(folder.id!);
     this.selectedSourceName.set(folder.name);
-    this.selectedSource.set(ESource.FOLDER);
+    if (this.selectedSource() !== ESource.FOLDER) {
+      this.selectedSource.set(ESource.FOLDER);
+    }
   }
 
   commandCreated(command: ICommandItem, dialogRef: CommonDialog) {

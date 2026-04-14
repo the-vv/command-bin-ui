@@ -9,9 +9,13 @@
 </div>
 <ul class="menu text-base-content w-full p-4 pt-2">
     @for(cat of categoryResource.value() || []; track cat.id) {
-    <li (click)="selectCategory(cat)">
-        <a [ngClass]="{'menu-active': cat.id === selectedCategoryId() && selectedSource() === eSource.CATEGORY}">
-            {{ cat.name }}
+    <li (click)="selectCategory(cat)" class="hover:[&>a>button]:opacity-100">
+        <a [ngClass]="{'menu-active': cat.id === selectedCategoryId() && selectedSource() === eSource.CATEGORY}"
+          class="flex gap-2 items-center">
+            <span class="grow min-w-0">{{ cat.name }}</span>
+            <button class="shrink-0 btn-sm btn btn-square btn-soft opacity-0 transition-opacity duration-200" (click)="startEditCategory(cat, $event, editDialog)">
+                <span class="material-symbols-outlined text-sm!">edit</span>
+            </button>
         </a>
     </li>
     } @empty {
@@ -39,4 +43,23 @@
             <button class="btn btn-primary" (click)="createCategory(dialog)" [loadingBtn]="loadingCreate()">Create</button>
         </div>
     </form>
+</app-common-dialog>
+
+<app-common-dialog title="Edit Category" #editDialog="commonDialog">
+    @if (editingCategory()) {
+        <form [formGroup]="editCategoryForm" class="flex flex-col gap-4 w-full">
+            <div class="flex gap-2 flex-col">
+                <label for="editCategoryName" class="w-24">Name</label>
+                <input type="text" placeholder="Type here" id="editCategoryName" class="input w-full" formControlName="name" inputValidation />
+            </div>
+            <div class="flex gap-2 flex-col">
+                <label for="editCategoryDescription" class="w-24">Description</label>
+                <textarea placeholder="Type here" id="editCategoryDescription" class="textarea w-full" formControlName="description"></textarea>
+            </div>
+            <div class="flex justify-end gap-2">
+                <button class="btn btn-ghost" (click)="cancelEdit(); editDialog.close()">Cancel</button>
+                <button class="btn btn-primary" (click)="updateCategory(editDialog)" [loadingBtn]="loadingEdit()">Update</button>
+            </div>
+        </form>
+    }
 </app-common-dialog>

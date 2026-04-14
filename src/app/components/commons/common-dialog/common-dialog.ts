@@ -5,7 +5,24 @@ import { Component, ElementRef, EmbeddedViewRef, input, signal, TemplateRef, vie
   selector: 'app-common-dialog',
   imports: [NgClass, NgStyle],
   templateUrl: './common-dialog.html',
-  styles: ``,
+  styles: [`
+    dialog.common-modal.modal {
+      place-items: center;
+    }
+
+    dialog.common-modal .modal-box {
+      translate: 0 0 !important;
+      scale: 1 !important;
+      transition: opacity .2s ease-out, box-shadow .2s ease-out !important;
+    }
+
+    dialog.common-modal.modal-open .modal-box,
+    dialog.common-modal[open] .modal-box {
+      translate: 0 0 !important;
+      scale: 1 !important;
+      opacity: 1 !important;
+    }
+  `],
   exportAs: 'commonDialog'
 })
 export class CommonDialog {

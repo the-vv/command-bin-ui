@@ -20,6 +20,7 @@ export class CommandItem {
   private clipboard = inject(Clipboard);
   private toastService = inject(ToastService);
   protected copied = signal<boolean>(false);
+  protected deleting = signal<boolean>(false);
 
   public copyCommand() {
     if (this.copied()) return;
@@ -36,8 +37,24 @@ export class CommandItem {
     this.commandService.reloadCommands$.next();
   }
 
-  protected deleteCommand() {
-
+  protected confirmDelete(dialogRef: CommonDialog) {
+    if (this.deleting()) return;
+    this.deleting.set(true);
+    this.commandService.deleteCommand(this.command().id!).subscribe({
+      next: () => {
+        this.toastService.showSuccess('Command deleted successfully');
+        this.commandService.reloadCommands$.next();
+        dialogRef.close();
+      },
+      error: (error) => {
+        console.error('Error deleting command:', error);
+        this.toastService.showError('Failed to delete command');
+      },
+      complete: () => {
+        this.deleting.set(false);
+      }
+    });
   }
+
 
 }

@@ -32,7 +32,12 @@ export class FolderList {
   protected categoryForm = new FormBuilder().group({
     name: ['', Validators.required],
   });
+  protected editFolderForm = new FormBuilder().group({
+    name: ['', Validators.required],
+  });
   protected loadingCreate = signal<boolean>(false);
+  protected loadingEdit = signal<boolean>(false);
+  protected editingFolder = signal<Folder | null>(null);
   protected sharingFolder = signal<Folder | null>(null);
   protected sharedFolderLink = signal<string>('');
   sharingFolderLoading = signal<boolean>(false);
@@ -73,6 +78,47 @@ export class FolderList {
     this.categoryChanged.emit(folder);
   }
 
+  public startEditFolder(folder: Folder, event: MouseEvent, dialogRef: CommonDialog) {
+    event.stopPropagation();
+    this.editingFolder.set(folder);
+    this.editFolderForm.patchValue({
+      name: folder.name
+    });
+    dialogRef.open();
+  }
+
+  public cancelEdit() {
+    this.editingFolder.set(null);
+    this.editFolderForm.reset();
+  }
+
+  public updateFolder(dialogRef: CommonDialog) {
+    if (this.editFolderForm.invalid) {
+      this.editFolderForm.markAllAsDirty();
+      this.toastService.showError('Folder name is required');
+      return;
+    }
+
+    const folderName = this.editFolderForm.value.name?.trim() || '';
+    const folderId = this.editingFolder()!.id!;
+
+    this.loadingEdit.set(true);
+    this.folderService.updateFolder(folderName, folderId).subscribe({
+      next: (updatedFolder) => {
+        this.selectFolder(updatedFolder);
+        this.loadingEdit.set(false);
+        this.cancelEdit();
+        dialogRef.close();
+        this.folderResource.reload();
+        this.toastService.showSuccess(`Folder updated successfully!`);
+      },
+      error: (err) => {
+        this.toastService.showError(err);
+        this.loadingEdit.set(false);
+      }
+    });
+  }
+
   shareFolder(dialog: CommonDialog, linkDialog: CommonDialog) {
     this.sharingFolderLoading.set(true);
     this.folderService.shareFolder(this.sharingFolder()?.id!).subscribe({
@@ -105,7 +151,8 @@ export class FolderList {
     navigator.clipboard.writeText(text).then(() => {
       this.toastService.showSuccess('Link copied to clipboard!');
     }).catch(err => {
-      this.toastService.showError('Failed to copy link: ' + err);
+      console.error('Failed to copy: ', err);
+      this.toastService.showError('Failed to copy link');
     });
   }
 }

@@ -32,7 +32,13 @@ export class CategoryList {
     name: ['', Validators.required],
     description: ['']
   });
+  protected editCategoryForm = new FormBuilder().group({
+    name: ['', Validators.required],
+    description: ['']
+  });
   protected loadingCreate = signal<boolean>(false);
+  protected loadingEdit = signal<boolean>(false);
+  protected editingCategory = signal<Category | null>(null);
 
   public categoryResource = resource({
     loader: () => firstValueFrom(this.categoryService.getMyCategories())
@@ -69,6 +75,51 @@ export class CategoryList {
   public selectCategory(category: Category) {
     this.selectedCategoryId.set(category.id!);
     this.categoryChanged.emit(category);
+  }
+
+  public startEditCategory(category: Category, event: MouseEvent, dialogRef: CommonDialog) {
+    event.stopPropagation();
+    this.editingCategory.set(category);
+    this.editCategoryForm.patchValue({
+      name: category.name,
+      description: category.description || ''
+    });
+    dialogRef.open();
+  }
+
+  public cancelEdit() {
+    this.editingCategory.set(null);
+    this.editCategoryForm.reset();
+  }
+
+  public updateCategory(dialogRef: CommonDialog) {
+    if (this.editCategoryForm.invalid) {
+      this.editCategoryForm.markAllAsDirty();
+      this.toastService.showError('Category name is required');
+      return;
+    }
+
+    const category: Category = {
+      ...this.editingCategory()!,
+      name: this.editCategoryForm.value.name?.trim() || '',
+      description: this.editCategoryForm.value.description?.trim() || ''
+    };
+
+    this.loadingEdit.set(true);
+    this.categoryService.updateCategory(category).subscribe({
+      next: (updatedCategory) => {
+        this.selectCategory(updatedCategory);
+        this.loadingEdit.set(false);
+        this.cancelEdit();
+        dialogRef.close();
+        this.categoryResource.reload();
+        this.toastService.showSuccess(`Category updated successfully!`);
+      },
+      error: (err) => {
+        this.toastService.showError(err);
+        this.loadingEdit.set(false);
+      }
+    });
   }
 
 }
